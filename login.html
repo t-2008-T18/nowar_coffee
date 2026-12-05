@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل دخول الموظفين والإدارة — نوار كافيه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:   #0E0A06;
+  --ink2:  #1C1208;
+  --ink3:  #2A1C0E;
+  --gold:  #C8973A;
+  --gold2: #E4B24A;
+  --gold3: #F5D080;
+  --cream: #F2E8D5;
+  --muted: #8A7A62;
+  --ease:  cubic-bezier(0.22, 1, 0.36, 1);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { font-size:16px; }
+body {
+  font-family:'Tajawal', sans-serif;
+  background: var(--ink);
+  color: var(--cream);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Animated background */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 20%, rgba(200,151,58,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 80%, rgba(200,151,58,0.05) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+/* Floating coffee beans */
+.bean {
+  position:fixed;
+  width:8px; height:12px;
+  background:rgba(200,151,58,0.12);
+  border-radius:50%;
+  animation: float linear infinite;
+  pointer-events:none;
+}
+@keyframes float {
+  from { transform: translateY(110vh) rotate(0deg); opacity:0; }
+  10%  { opacity:1; }
+  90%  { opacity:1; }
+  to   { transform: translateY(-10vh) rotate(360deg); opacity:0; }
+}
+
+/* Card */
+.login-card {
+  position:relative; z-index:10;
+  width:100%; max-width:440px;
+  padding: 3rem 2.5rem;
+  background: var(--ink2);
+  border: 1px solid rgba(200,151,58,0.18);
+  border-radius:12px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(200,151,58,0.06);
+  margin: 1rem;
+  animation: slideUp 0.6s var(--ease) both;
+}
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(30px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* Logo area */
+.login-logo {
+  text-align:center;
+  margin-bottom:2rem;
+}
+.login-logo-icon {
+  width:72px; height:72px;
+  background: linear-gradient(135deg, var(--ink3), #3D2010);
+  border: 2px solid rgba(200,151,58,0.35);
+  border-radius:50%;
+  margin:0 auto 1rem;
+  display:flex; align-items:center; justify-content:center;
+  font-size:2rem;
+  box-shadow:0 8px 24px rgba(200,151,58,0.2);
+  position:relative;
+  overflow:hidden;
+}
+.login-logo-icon::after {
+  content:'';
+  position:absolute; inset:0;
+  background:linear-gradient(135deg, rgba(200,151,58,0.15), transparent);
+}
+.login-logo-ar {
+  font-size:1.8rem; font-weight:900; color:var(--gold);
+  letter-spacing:1px; line-height:1;
+}
+.login-logo-en {
+  font-family:'Playfair Display',serif;
+  font-size:0.62rem; letter-spacing:5px; color:var(--muted);
+  direction:ltr; margin-top:4px;
+}
+.login-subtitle {
+  margin-top:0.6rem;
+  font-size:0.82rem; color:var(--muted);
+  letter-spacing:0.5px;
+}
+
+/* Gold divider */
+.gold-line {
+  width:48px; height:2px;
+  background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin:1.5rem auto;
+}
+
+/* Form */
+.form-group { margin-bottom:1.3rem; }
+.form-group label {
+  display:block;
+  font-size:0.82rem; font-weight:700;
+  color:var(--muted);
+  margin-bottom:0.5rem;
+  letter-spacing:0.5px;
+}
+.input-wrap {
+  position:relative;
+}
+.input-wrap .icon {
+  position:absolute;
+  right:1rem; top:50%; transform:translateY(-50%);
+  font-size:1rem; color:var(--muted);
+  pointer-events:none;
+  transition:color 0.3s;
+}
+.form-group input {
+  width:100%;
+  background:var(--ink3);
+  border:1px solid rgba(200,151,58,0.15);
+  color:var(--cream);
+  padding:0.9rem 3rem 0.9rem 1rem;
+  border-radius:6px;
+  font-family:'Tajawal',sans-serif;
+  font-size:0.95rem;
+  transition:border-color 0.3s, box-shadow 0.3s;
+  direction:ltr;
+  text-align:right;
+}
+.form-group input:focus {
+  outline:none;
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(200,151,58,0.1);
+}
+.form-group input:focus + .icon,
+.form-group input:focus ~ .icon { color:var(--gold); }
+
+/* Error */
+.error-box {
+  background:rgba(220,80,60,0.1);
+  border:1px solid rgba(220,80,60,0.3);
+  border-radius:6px;
+  padding:0.8rem 1rem;
+  font-size:0.85rem;
+  color:#f08070;
+  margin-bottom:1.2rem;
+  display:none;
+  animation:shake 0.4s var(--ease);
+}
+.error-box.show { display:block; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  75%{transform:translateX(6px)}
+}
+
+/* Submit button */
+.btn-login {
+  width:100%;
+  background:var(--gold);
+  color:var(--ink);
+  padding:1rem;
+  border:none;
+  border-radius:6px;
+  font-family:'Tajawal',sans-serif;
+  font-size:1rem; font-weight:800;
+  cursor:pointer;
+  transition:all 0.3s var(--ease);
+  position:relative; overflow:hidden;
+  letter-spacing:0.5px;
+  margin-top:0.5rem;
+}
+.btn-login:hover:not(:disabled) {
+  background:var(--gold2);
+  transform:translateY(-2px);
+  box-shadow:0 12px 30px rgba(200,151,58,0.35);
+}
+.btn-login:disabled {
+  opacity:0.6; cursor:not-allowed; transform:none;
+}
+.btn-login .spinner {
+  display:none;
+  width:18px; height:18px;
+  border:2px solid rgba(14,10,6,0.3);
+  border-top-color:var(--ink);
+  border-radius:50%;
+  animation:spin 0.7s linear infinite;
+  margin:0 auto;
+}
+.btn-login.loading .btn-text { display:none; }
+.btn-login.loading .spinner { display:block; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+.login-footer {
+  text-align:center;
+  margin-top:1.5rem;
+  font-size:0.75rem;
+  color:var(--muted);
+}
+.login-footer span { color:rgba(200,151,58,0.6); }
+</style>
+</head>
+<body>
+
+<!-- floating beans -->
+<script>
+  for(let i=0;i<12;i++){
+    const b=document.createElement('div');
+    b.className='bean';
+    b.style.cssText=`left:${Math.random()*100}%;width:${6+Math.random()*6}px;height:${9+Math.random()*8}px;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s;`;
+    document.body.appendChild(b);
+  }
+</script>
+
+<div class="login-card">
+  <div class="login-logo">
+    <div class="login-logo-icon">☕</div>
+    <div class="login-logo-ar">نوار كافيه</div>
+    <div class="login-logo-en">NOWAR CAFÉ — ADMIN</div>
+    <div class="login-subtitle">لوحة تحكم الطلبات</div>
+  </div>
+
+  <div style="background:rgba(200,151,58,0.08);border:1px solid rgba(200,151,58,0.3);border-radius:6px;padding:0.6rem 0.9rem;text-align:center;font-size:0.78rem;color:var(--gold3);font-weight:700;letter-spacing:0.3px;margin-bottom:0.4rem">
+    🔒 هذه الصفحة خاصة بالموظفين والمدير والإدارة فقط
+  </div>
+
+  <div class="gold-line"></div>
+
+  <div class="error-box" id="errorBox">⚠️ الإيميل أو كلمة المرور غير صحيحة.</div>
+
+  <div class="form-group">
+    <label>البريد الإلكتروني</label>
+    <div class="input-wrap">
+      <input type="email" id="email" placeholder="admin@nowar.com" autocomplete="email">
+      <span class="icon">✉️</span>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>كلمة المرور</label>
+    <div class="input-wrap">
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+      <span class="icon">🔒</span>
+    </div>
+  </div>
+
+  <button class="btn-login" id="loginBtn" onclick="doLogin()">
+    <span class="btn-text">🚀 تسجيل الدخول</span>
+    <div class="spinner"></div>
+  </button>
+
+  <div class="login-footer">
+    <span>نوار كافيه · الرمثا، الأردن</span><br>
+    لوحة الإدارة — للموظفين المخوّلين فقط
+    <div style="margin-top:0.9rem;padding-top:0.7rem;border-top:1px solid rgba(200,151,58,0.1);font-size:0.68rem;letter-spacing:1.5px;color:var(--muted)">
+      Designed by <span style="color:var(--gold);font-weight:800">TURKYEH_KAMAL</span>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase v9 -->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged }
+    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+  import { firebaseConfig } from './firebase-config.js';
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // إذا كان المستخدم مسجل دخول مسبقاً → اذهب مباشرة للداشبورد
+  onAuthStateChanged(auth, user => {
+    if (user) window.location.href = 'admin.html';
+  });
+
+  window.doLogin = async function() {
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn      = document.getElementById('loginBtn');
+    const errBox   = document.getElementById('errorBox');
+
+    errBox.classList.remove('show');
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      window.location.href = 'admin.html';
+    } catch(e) {
+      errBox.classList.add('show');
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  };
+
+  // Enter key
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Enter') window.doLogin();
+  });
+</script>
+</body>
+</html>

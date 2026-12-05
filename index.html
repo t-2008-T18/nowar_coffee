@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1C120B"><title>نوار كافيه — الرمثا</title><meta name="description" content="نوار كافيه — الرمثا، الأردن. مفتوح 24 ساعة.">
+<link rel="icon" href="img/logo.webp"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="site.css?v=5"></head><body><div id="top"></div>
+
+<section class="hero"><div class="wrap"><div>
+ <span class="tag">مفتوح 24 ساعة</span><h1>نوار كافيه</h1><p>قهوة ومشروبات باردة ووافل. نوصّلها لباب بيتك.</p>
+ <div class="acts"><a class="btn btn-p" href="menu.html">اطلب الآن</a><a class="btn btn-l" href="#branches">الفروع</a></div>
+ <div class="perks"><span>🛵 توصيل</span><span>💵 كاش</span><span>⚡ تحضير سريع</span></div></div>
+ <img src="img/hero.webp" alt="نوار كافيه" width="380" height="397" fetchpriority="high"></div></section>
+<section class="sec"><div class="wrap"><div class="eyebrow">MENU</div><h2 class="h2">الأقسام</h2><div class="tiles"><a class="tile" href="menu.html#cat-smoothie"><img src="img/m-smoothie-cover.webp" alt="سموذي" loading="lazy" width="280" height="280"><b>سموذي</b></a><a class="tile" href="menu.html#cat-iced"><img src="img/m-iced-noir.webp" alt="آيس نوار" loading="lazy" width="280" height="280"><b>آيس نوار</b></a><a class="tile" href="menu.html#cat-spanish"><img src="img/m-spanish-classic.webp" alt="سبانيش لاتيه" loading="lazy" width="280" height="280"><b>سبانيش لاتيه</b></a><a class="tile" href="menu.html#cat-mojito"><img src="img/m-mojito-pm.webp" alt="موهيتو" loading="lazy" width="280" height="280"><b>موهيتو</b></a><a class="tile" href="menu.html#cat-waffle"><img src="img/m-waffle-plain.webp" alt="وافل" loading="lazy" width="280" height="280"><b>وافل</b></a><a class="tile" href="menu.html#cat-icedtea"><img src="img/m-tea-cover.webp" alt="آيس تي" loading="lazy" width="280" height="280"><b>آيس تي</b></a></div>
+ <p style="text-align:center;margin-top:1.6rem"><a class="btn btn-g" href="menu.html">كل المنيو</a></p></div></section>
+<section class="sec alt" id="branches"><div class="wrap"><div class="eyebrow">BRANCHES</div><h2 class="h2">فروعنا</h2><div class="brs" id="brs"></div></div></section>
+<section class="cta"><h2>جاهز تطلب؟</h2><a class="btn" href="menu.html">افتح المنيو</a></section>
+<div id="ft"></div>
+<script src="site.js?v=5"></script><script>document.getElementById('brs').innerHTML=BRANCHES.map(b=>`<div class="br"><img src="${b.img}" alt="${b.name}" loading="lazy" width="560" height="350"><div class="in"><h3>${b.name}</h3><p>${b.addr}</p><div class="brb"><a class="p" href="tel:${b.phone}">اتصال</a><a href="https://wa.me/${b.intl}" target="_blank" rel="noopener">واتساب</a><a href="${b.map}" target="_blank" rel="noopener">الموقع</a></div></div></div>`).join('')</script></body></html>

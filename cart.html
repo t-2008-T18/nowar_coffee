@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1C120B"><title>السلة — نوار كافيه</title><meta name="description" content="السلة — نوار كافيه، الأردن. مفتوح 24 ساعة.">
+<link rel="icon" href="img/logo.webp"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="site.css?v=5"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" media="print" onload="this.media='all'"></head><body><div id="top"></div>
+<div class="ph"><h1>السلة</h1></div>
+<main class="wrap">
+<div class="emp" id="emp" style="display:none"><div>🛒</div><p>السلة فاضية</p><a class="btn btn-p" href="menu.html">تصفح المنيو</a></div>
+<div class="cl" id="cl">
+ <div><div class="bx"><h3>طلبك</h3><div id="items"></div><div class="tot"><span>المجموع</span><span id="tot"></span></div></div></div>
+ <div>
+  <div class="bx"><h3>بياناتك</h3>
+   <div class="f" id="fn"><label>الاسم</label><input id="name" autocomplete="name" placeholder="اسمك"><div class="em">اكتب اسمك</div></div>
+   <div class="f" id="fp"><label>رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="07XXXXXXXX"><div class="em">اكتب رقم صحيح مثل 0791234567</div></div>
+   <div class="f"><label>الفرع</label><div class="pl" id="br"></div></div>
+   <div class="f"><label>الاستلام</label><div class="pl" id="ful"><button type="button" class="s" data-v="delivery">🛵 توصيل</button><button type="button" data-v="pickup">🏠 استلام من الفرع</button></div></div>
+  </div>
+  <div class="bx" id="loc"><h3>موقع التوصيل</h3>
+   <button type="button" class="btn btn-p locb" id="gps">📍 حدد موقعي الحالي</button>
+   <div class="map" id="map">الخريطة قيد التحميل…</div><div class="ls" id="ls">أو اضغط على الخريطة / حرّك الدبوس لتحديد موقعك</div>
+   <div class="f" id="fa" style="margin-top:.9rem"><label>المنطقة / الحي</label><input id="area" placeholder="مثال: حي الزهور"><div class="em">اكتب المنطقة</div></div>
+   <div class="f"><label>ملاحظات للسائق (اختياري)</label><textarea id="note" rows="2" placeholder="قرب مسجد… بناية… طابق…"></textarea></div>
+  </div>
+  <div class="bx"><h3>الدفع</h3><div class="pl" id="pay"><button type="button" class="s" data-v="cash">💵 كاش عند الاستلام</button><button type="button" data-v="cliq" id="cqb" style="display:none">📲 كليك</button></div>
+   <div class="cq" id="cq">حوّل المبلغ على كليك: <b id="cqa"></b><br>وأرسل صورة الحوالة على واتساب الفرع.</div>
+   <button class="btn btn-p sub" id="go" type="button">✓ تأكيد الطلب</button></div>
+ </div>
+</div>
+<div class="done" id="done" style="display:none"><div class="ck">✅</div><h2>وصلنا طلبك</h2><p id="dm"></p><a class="btn btn-p" href="menu.html">طلب جديد</a></div>
+</main>
+<div id="ft"></div>
+<script src="site.js?v=5"></script>
+<script>
+const $=id=>document.getElementById(id);
+let ful='delivery',pay='cash',br=0,loc=null,map,pin,leafletReady=null;
+function render(){
+ const its=Cart.items,has=its.length>0;
+ $('cl').style.display=has?'grid':'none';$('emp').style.display=has?'none':'block';
+ $('items').innerHTML=its.map(i=>`<div class="ci"><div class="n">${i.name}</div><div class="q"><button data-d="-1" data-id="${i.id}" aria-label="إنقاص">−</button><b>${i.qty}</b><button data-d="1" data-id="${i.id}" aria-label="زيادة">+</button></div><div class="p">${(i.price*i.qty).toFixed(2)}</div></div>`).join('');
+ $('tot').textContent=Cart.total().toFixed(2)+' د.أ';
+}
+window.onCart=render;
+$('items').addEventListener('click',e=>{const b=e.target.closest('button');if(b)Cart.qty(b.dataset.id,+b.dataset.d)});
+function pills(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.remove('s'));b.classList.add('s');fn(b.dataset.v)})}
+$('br').innerHTML=BRANCHES.map((b,i)=>`<button type="button" class="${i?'':'s'}" data-v="${i}">${b.name}</button>`).join('');
+pills('br',v=>br=+v);
+pills('ful',v=>{ful=v;$('loc').style.display=v==='delivery'?'block':'none';if(v==='delivery'&&map)setTimeout(()=>map.invalidateSize(),60)});
+pills('pay',v=>{pay=v;$('cq').classList.toggle('v',v==='cliq')});
+if(CLIQ_ALIAS){$('cqb').style.display='';$('cqa').textContent=CLIQ_ALIAS}
+
+/* ---- الموقع ---- */
+function setLoc(lat,lng,acc){loc={lat:+lat.toFixed(6),lng:+lng.toFixed(6)};
+ const s=$('ls');s.className='ls ok';s.textContent='✓ تم تحديد موقعك'+(acc?' (دقة ~'+Math.round(acc)+' م)':'');
+ if(map){pin.setLatLng([lat,lng]);map.setView([lat,lng],17)}}
+function loadLeaflet(){return leafletReady||(leafletReady=new Promise(r=>{if(window.L)return r();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=r;s.onerror=()=>r();document.head.appendChild(s)}))}
+async function initMap(){await loadLeaflet();if(!window.L){$('map').textContent='تعذّر تحميل الخريطة — استخدم زر تحديد الموقع';return}
+ $('map').innerHTML='';$('map').style.display='block';
+ map=L.map('map',{zoomControl:true,attributionControl:false}).setView([RAMTHA.lat,RAMTHA.lng],14);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+ pin=L.marker([RAMTHA.lat,RAMTHA.lng],{draggable:true,icon:L.divIcon({className:'',html:'<div class="pin">📍</div>',iconSize:[32,32],iconAnchor:[16,32]})}).addTo(map);
+ pin.on('dragend',()=>{const p=pin.getLatLng();setLoc(p.lat,p.lng)});
+ map.on('click',e=>{pin.setLatLng(e.latlng);setLoc(e.latlng.lat,e.latlng.lng)});
+ if(loc){pin.setLatLng([loc.lat,loc.lng]);map.setView([loc.lat,loc.lng],17)}}
+function bad(m){const s=$('ls');s.className='ls bad';s.textContent=m}
+function locate(hi){
+ if(!navigator.geolocation)return bad('جهازك ما بدعم تحديد الموقع — حرّك الدبوس على الخريطة');
+ $('gps').disabled=true;$('gps').textContent='⏳ جاري التحديد…';$('ls').className='ls';$('ls').textContent='';
+ navigator.geolocation.getCurrentPosition(p=>{$('gps').disabled=false;$('gps').textContent='📍 حدد موقعي الحالي';setLoc(p.coords.latitude,p.coords.longitude,p.coords.accuracy)},
+ err=>{$('gps').disabled=false;$('gps').textContent='📍 حدد موقعي الحالي';
+  if(err.code===1)bad('ما أعطيت إذن الموقع. فعّله من إعدادات المتصفح (🔒 جنب الرابط) وجرّب مرة ثانية، أو حرّك الدبوس على الخريطة.');
+  else if(hi&&err.code===3)locate(false);
+  else bad('ما قدرنا نحدد موقعك. تأكد إنه GPS شغال أو حرّك الدبوس على الخريطة.')},
+ {enableHighAccuracy:hi,timeout:hi?12000:20000,maximumAge:hi?0:60000})}
+$('gps').addEventListener('click',()=>{initMap();locate(true)});
+if('requestIdleCallback' in window)requestIdleCallback(initMap);else setTimeout(initMap,800);
+
+/* ---- الإرسال ---- */
+function fe(id,bad){$(id).classList.toggle('err',bad);return bad}
+async function save(o){try{const[{initializeApp},{getFirestore,collection,addDoc,serverTimestamp},{firebaseConfig}]=await Promise.all([
+ import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),import('./firebase-config.js')]);
+ await addDoc(collection(getFirestore(initializeApp(firebaseConfig)),'orders'),{...o,createdAt:serverTimestamp()});return true}catch(e){console.error(e);return false}}
+$('go').addEventListener('click',async()=>{
+ if(!Cart.items.length)return;
+ const name=$('name').value.trim(),phone=$('phone').value.trim().replace(/\s/g,''),area=$('area').value.trim();
+ let bd=false,first=null;
+ if(fe('fn',name.length<2))bd=true,first=first||$('fn');
+ if(fe('fp',!/^07[789]\d{7}$/.test(phone)))bd=true,first=first||$('fp');
+ if(ful==='delivery'){
+  if(fe('fa',area.length<2))bd=true,first=first||$('fa');
+  if(!loc){bd=true;first=first||$('loc');bad('حدد موقعك بزر 📍 أو بالخريطة');toast('حدد موقع التوصيل')}
+ }
+ if(bd){first.scrollIntoView({behavior:'smooth',block:'center'});return}
+ const b=BRANCHES[br],pl=pay==='cash'?'💵 كاش':'📲 كليك',fl=ful==='delivery'?'🛵 توصيل':'🏠 استلام من الفرع';
+ const o={customerName:name,phone,branch:b.name,items:Cart.items.map(i=>({name:i.name,qty:i.qty,price:i.price})),total:Cart.total(),fulfillMethod:ful,paymentMethod:pl,
+  area:ful==='delivery'?area:null,location:ful==='delivery'?{lat:loc.lat,lng:loc.lng}:null,note:$('note').value.trim()||null,status:'pending'};
+ const btn=$('go');btn.disabled=true;btn.textContent='… جاري الإرسال';
+ const ok=await save(o);btn.disabled=false;btn.textContent='✓ تأكيد الطلب';
+ if(!ok){
+  const t='طلب جديد — نوار كافيه\n'+o.items.map(i=>`${i.qty}× ${i.name}`).join('\n')+`\nالمجموع: ${o.total.toFixed(2)} د.أ\n${fl} · ${pl}\nالاسم: ${name} · ${phone}`+(o.location?`\nالموقع: https://maps.google.com/?q=${loc.lat},${loc.lng}\nالمنطقة: ${area}`:'');
+  toast('تعذّر الإرسال — بنحوّلك لواتساب');setTimeout(()=>location.href='https://wa.me/'+b.intl+'?text='+encodeURIComponent(t),900);return}
+ $('dm').innerHTML=`شكراً ${name}، بنتواصل معك على ${phone}.<br>${b.name} · ${fl} · ${pl}`;
+ Cart.items=[];Cart.save();Cart.badge();$('cl').style.display='none';$('emp').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})});
+render();
+</script></body></html>
