@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // الإدارة: ضيفي إيميلات الموظفين هون (وبنفس الوقت بملف admin.html عند ADMIN_EMAILS)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['nowarcoffee1@gmail.com'];
+    }
+
+    function txt(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // فحص الطلب الجديد: أي طلب ما بطابق هالشروط بيترفض
+    function validOrder(o) {
+      return o.keys().hasOnly(['customerName','phone','branch','items','total','fulfillMethod',
+                               'paymentMethod','area','location','note','status','createdAt'])
+        && o.keys().hasAll(['customerName','phone','branch','items','total','fulfillMethod',
+                            'paymentMethod','status','createdAt'])
+        && txt(o.customerName, 2, 60)
+        && o.phone is string && o.phone.matches('^07[789][0-9]{7}$')
+        && o.branch in ['الفرع الأول', 'الفرع الثاني', 'الفرع الثالث']
+        && o.items is list && o.items.size() >= 1 && o.items.size() <= 40
+        && o.total is number && o.total > 0 && o.total < 500
+        && o.fulfillMethod in ['delivery', 'pickup']
+        && txt(o.paymentMethod, 1, 30)
+        && o.status == 'pending'
+        && o.createdAt == request.time
+        && (o.get('area', null) == null || txt(o.area, 2, 80))
+        && (o.get('note', null) == null || txt(o.note, 1, 200))
+        && (o.get('location', null) == null
+            || (o.location is map
+                && o.location.keys().hasOnly(['lat', 'lng'])
+                && o.location.lat is number && o.location.lat > 28 && o.location.lat < 34
+                && o.location.lng is number && o.location.lng > 34 && o.location.lng < 40))
+        && (o.fulfillMethod == 'pickup'
+            || (o.get('area', null) != null && o.get('location', null) != null));
+    }
+
+    match /orders/{orderId} {
+      allow create: if validOrder(request.resource.data);   // الزبون يرسل طلب بس
+      allow read:   if isAdmin();                           // القراءة للإدارة فقط
+      allow update: if isAdmin()                            // الإدارة تغيّر "الحالة" فقط
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['pending', 'preparing', 'ready', 'delivered'];
+      allow delete: if false;                               // ما حدا بيحذف طلب (الطلبات محفوظة دايماً)
+    }
+
+    // أي مسار ثاني ممنوع
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
